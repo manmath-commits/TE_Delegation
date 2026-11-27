@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delegation | Tech Exactly Process Management Platform</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy-2:#24496f; --light:#E8F0F7; --text:#1B1B1B; --muted:#595959;
+    --line:#dfe5ec; --bg:#f5f7fa; --link:#1F6FD1;
+    --amber-bg:#fff4e0; --amber:#a15c00; --red-bg:#fdecec; --red:#b3261e;
+    --green-bg:#e7f6ec; --green:#1e7a3c; --gray-bg:#eef0f3; --gray:#5b6470;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,Roboto,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);font-size:14px}
+  button,input,select,textarea{font:inherit}
+  .top{height:56px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+  .brand{font-weight:600;letter-spacing:.2px}
+  .brand span{opacity:.7;font-weight:400}
+  .who{display:flex;align-items:center;gap:10px}
+  .who label{font-size:12px;opacity:.75}
+  .who select{background:var(--navy-2);color:#fff;border:1px solid #3d6188;border-radius:6px;padding:6px 8px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:12px}
+  .layout{display:flex;min-height:calc(100vh - 56px)}
+  .side{width:210px;background:#fff;border-right:1px solid var(--line);padding:16px 10px}
+  .side a{display:block;padding:9px 12px;border-radius:6px;color:var(--muted);text-decoration:none;margin-bottom:2px;cursor:default}
+  .side a.on{background:var(--light);color:var(--navy);font-weight:600}
+  .main{flex:1;padding:24px 28px;max-width:1280px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+  h1{margin:0;font-size:22px;color:var(--navy)}
+  .sub{color:var(--muted);margin-top:4px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 14px;cursor:pointer;color:var(--text)}
+  .btn:hover{background:#f0f3f7}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.primary:hover{background:var(--navy-2)}
+  .btn.danger{color:var(--red);border-color:#efc4c1}
+  .btn.danger:hover{background:var(--red-bg)}
+  .btn.success{background:var(--green);border-color:var(--green);color:#fff}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .tab{padding:10px 16px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab.on{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+  .tab .cnt{background:var(--gray-bg);border-radius:10px;padding:1px 7px;font-size:12px;margin-left:6px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px}
+  .filters{display:flex;flex-wrap:wrap;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);align-items:flex-end}
+  .f{display:flex;flex-direction:column;gap:4px}
+  .f label{font-size:12px;color:var(--muted)}
+  .f input,.f select{border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;min-width:150px}
+  .f.search input{min-width:230px}
+  .clear{color:var(--link);background:none;border:none;cursor:pointer;padding:8px 4px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);background:#fafbfc;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 14px;border-bottom:1px solid #eef1f4;vertical-align:middle}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#f7fafd}
+  tbody tr:last-child td{border-bottom:none}
+  td.title{font-weight:500;color:var(--link)}
+  .num{white-space:nowrap}
+  .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+  .b-Pending{background:var(--amber-bg);color:var(--amber)}
+  .b-Overdue{background:var(--red-bg);color:var(--red)}
+  .b-Done{background:var(--green-bg);color:var(--green)}
+  .b-Cancelled{background:var(--gray-bg);color:var(--gray)}
+  .late{font-size:12px;color:var(--red);margin-left:6px}
+  .ontime{font-size:12px;color:var(--green);margin-left:6px}
+  .muted{color:var(--muted)}
+  .empty{padding:48px 16px;text-align:center;color:var(--muted)}
+  .foot{padding:10px 16px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+  /* modal */
+  .ov{position:fixed;inset:0;background:rgba(15,30,50,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .ov.show{display:flex}
+  .modal{background:#fff;border-radius:10px;width:100%;max-width:540px;box-shadow:0 20px 50px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+  .modal.sm{max-width:420px}
+  .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .mh h2{margin:0;font-size:17px;color:var(--navy)}
+  .x{border:none;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted)}
+  .mb{padding:18px 20px}
+  .mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+  .fld{margin-bottom:14px}
+  .fld label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+  .fld label .req{color:var(--red)}
+  .fld label .opt{color:var(--muted);font-weight:400}
+  .fld input,.fld select,.fld textarea{width:100%;border:1px solid #cfd8e3;border-radius:6px;padding:9px 10px}
+  .fld textarea{min-height:90px;resize:vertical}
+  .fld .err{color:var(--red);font-size:12px;margin-top:5px;display:none}
+  .fld.bad input,.fld.bad select{border-color:var(--red)}
+  .fld.bad .err{display:block}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  .dl{display:grid;grid-template-columns:140px 1fr;gap:10px 14px}
+  .dl dt{color:var(--muted)}
+  .dl dd{margin:0}
+  .desc{white-space:pre-wrap}
+  .note{background:var(--light);border-radius:6px;padding:10px 12px;margin-top:16px;color:var(--navy);font-size:13px}
+  .note.red{background:var(--red-bg);color:var(--red)}
+  /* toasts */
+  .toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:30}
+  .toast{background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:6px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-width:360px;font-size:13px;animation:in .2s ease}
+  .toast.mail{border-left-color:var(--link)}
+  .toast b{display:block;margin-bottom:2px}
+  @keyframes in{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+  .demo{font-size:11px;background:#ffd666;color:#5c3d00;border-radius:4px;padding:2px 6px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Tech Exactly <span>| Process Management Platform</span></div>
+  <div class="who">
+    <span class="demo">DEMO</span>
+    <label for="viewAs">View as</label>
+    <select id="viewAs"></select>
+    <div class="avatar" id="avatar"></div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side">
+    <a>Dashboard</a>
+    <a>Checklist</a>
+    <a>FMS</a>
+    <a class="on">Delegation</a>
+    <a>Score Report</a>
+    <a>Assets</a>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ---------- Data ---------- */
+const USERS = [
+  {id:'u1', name:'Priya Das',    role:'Company Admin', admin:true,  active:true},
+  {id:'u2', name:'Sneha Paul',   role:'Project Coordinator', active:true},
+  {id:'u3', name:'Rahul Sen',    role:'Frontend Developer', active:true},
+  {id:'u4', name:'Arjun Mehta',  role:'Backend Developer', active:true},
+  {id:'u5', name:'Neha Kapoor',  role:'QA', active:true},
+  {id:'u6', name:'Riya Bose',    role:'Content Writer', active:true},
+];
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY = iso(new Date());
+const addDays = (s, n) => { const d = new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return iso(d); };
+const fmt = s => { if(!s) return ''; const [y,m,d] = s.slice(0,10).split('-'); return `${d}-${m}-${y}`; };
+const fmtDT = s => s ? `${fmt(s)}, ${s.slice(11,16)}` : '';
+const nowStamp = () => { const d=new Date(); return `${iso(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const userById = id => USERS.find(u => u.id === id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let seq = 0;
+const T = (title, desc, to, assignedOffset, dueOffset, extra={}) => ({
+  id: 'DT-' + String(++seq).padStart(3,'0'), title, desc, to, by:'u1',
+  assignedOn: addDays(TODAY, assignedOffset) + ' 10:15', due: addDays(TODAY, dueOffset),
+  done: null, cancelled: false, ...extra
+});
+let tasks = [
+  T('Prepare client demo deck for E2P', 'Slides covering the new dashboard and FMS flow. Share with Priya before the call.', 'u2', -6, 2),
+  T('Fix login page alignment on Safari', 'Reported by the client. Button overlaps the password field on Safari 17.', 'u3', -4, -1),
+  T('Set up staging database backup', 'Daily backup at 2 AM, keep 7 days.', 'u4', -10, -3, {done: addDays(TODAY,-4)+' 16:40'}),
+  T('Write blog post on process automation', '800 to 1000 words. Use the brief in the shared folder.', 'u6', -8, -2, {done: addDays(TODAY,-1)+' 11:05'}),
+  T('Regression test release 2.4', 'Full regression on web. Log issues in the Issue FMS.', 'u5', -2, 5),
+  T('Update API documentation', 'Cover the new Delegation endpoints.', 'u4', -1, 0),
+  T('Collect feedback from Acme Corp', '', 'u2', -9, -5, {cancelled:true}),
+  T('Review Q4 hiring plan', 'Check numbers with HR and share comments.', 'u1', -3, 3),
+  T('Renew domain for client site', 'Domain expires next week.', 'u3', -12, -7, {done: addDays(TODAY,-8)+' 15:20'}),
+  T('Create onboarding checklist for new QA', '', 'u5', -1, 7),
+];
+
+/* ---------- State ---------- */
+let me = 'u1';
+let tab = 'all';
+let F = {q:'', to:'', status:'', from:'', till:''};
+let myStatus = '';
+
+const statusOf = t => t.cancelled ? 'Cancelled' : t.done ? 'Done' : (t.due < TODAY ? 'Overdue' : 'Pending');
+const isOpen = t => !t.done && !t.cancelled;
+const onTime = t => t.done && t.done.slice(0,10) <= t.due;
+const isAdmin = () => userById(me).admin;
+
+/* ---------- Render ---------- */
+function badge(t){
+  const s = statusOf(t);
+  let extra = '';
+  if (s === 'Done') extra = onTime(t) ? '<span class="ontime">On time</span>' : '<span class="late">Late</span>';
+  return `<span class="badge b-${s}">${s}</span>${extra}`;
+}
+
+function render(){
+  const u = userById(me);
+  document.getElementById('avatar').textContent = u.name.split(' ').map(x=>x[0]).join('');
+  if (!isAdmin()) tab = 'mine';
+  const main = document.getElementById('main');
+  const mineCount = tasks.filter(t => t.to === me && !t.cancelled).length;
+
+  let html = `<div class="head">
+      <div><h1>Delegation</h1>
+      <div class="sub">${isAdmin() ? 'Assign one-time tasks with a due date and follow them up.' : 'Tasks assigned to you by the Company Admin.'}</div></div>
+      ${isAdmin() ? '<button class="btn primary" data-act="assign">+ Assign Task</button>' : ''}
+    </div>`;
+
+  if (isAdmin()) {
+    html += `<div class="tabs">
+      <button class="tab ${tab==='all'?'on':''}" data-tab="all">All Tasks<span class="cnt">${tasks.length}</span></button>
+      <button class="tab ${tab==='mine'?'on':''}" data-tab="mine">My Tasks<span class="cnt">${mineCount}</span></button>
+    </div>`;
+  }
+  html += tab === 'all' ? allTasks() : myTasks();
+  main.innerHTML = html;
+}
+
+function allTasks(){
+  let list = tasks.filter(t =>
+    (!F.q || t.title.toLowerCase().includes(F.q.toLowerCase())) &&
+    (!F.to || t.to === F.to) &&
+    (!F.status || statusOf(t) === F.status) &&
+    (!F.from || t.due >= F.from) &&
+    (!F.till || t.due <= F.till));
+  list.sort((a,b) => a.due.localeCompare(b.due));
+  const opts = USERS.map(u => `<option value="${u.id}" ${F.to===u.id?'selected':''}>${esc(u.name)}</option>`).join('');
+  const sopts = ['Pending','Overdue','Done','Cancelled'].map(s => `<option ${F.status===s?'selected':''}>${s}</option>`).join('');
+  const any = F.q||F.to||F.status||F.from||F.till;
+
+  let body;
+  if (!tasks.length) body = `<div class="empty">No delegation tasks yet</div>`;
+  else if (!list.length) body = `<div class="empty">No tasks match the filters</div>`;
+  else body = `<table><thead><tr><th>Title</th><th>Assigned To</th><th>Assigned On</th><th>Due Date</th><th>Status</th><th>Done On</th></tr></thead><tbody>
+    ${list.map(t => `<tr data-open="${t.id}">
+      <td class="title">${esc(t.title)}</td>
+      <td>${esc(userById(t.to).name)}</td>
+      <td class="num">${fmt(t.assignedOn)}</td>
+      <td class="num">${fmt(t.due)}</td>
+      <td>${badge(t)}</td>
+      <td class="num">${t.done ? fmtDT(t.done) : '<span class="muted">-</span>'}</td></tr>`).join('')}
+    </tbody></table>`;
+
+  return `<div class="card">
+    <div class="filters">
+      <div class="f search"><label>Search</label><input id="fq" placeholder="Search by title" value="${esc(F.q)}"></div>
+      <div class="f"><label>Assigned To</label><select id="fto"><option value="">All people</option>${opts}</select></div>
+      <div class="f"><label>Status</label><select id="fst"><option value="">All statuses</option>${sopts}</select></div>
+      <div class="f"><label>Due Date from</label><input type="date" id="ffrom" value="${F.from}"></div>
+      <div class="f"><label>Due Date to</label><input type="date" id="ftill" value="${F.till}"></div>
+      ${any ? '<button class="clear" data-act="clear">Clear filters</button>' : ''}
+    </div>
+    ${body}
+    <div class="foot">Showing ${list.length} of ${tasks.length} tasks, sorted by Due Date (earliest first)</div>
+  </div>`;
+}
+
+function myTasks(){
+  const rank = {Overdue:0, Pending:1, Done:2};
+  let list = tasks.filter(t => t.to === me && !t.cancelled);
+  const total = list.length;
+  if (myStatus) list = list.filter(t => statusOf(t) === myStatus);
+  list.sort((a,b) => {
+    const r = rank[statusOf(a)] - rank[statusOf(b)];
+    if (r) return r;
+    return statusOf(a) === 'Done' ? b.done.localeCompare(a.done) : a.due.localeCompare(b.due);
+  });
+  const sopts = ['Pending','Overdue','Done'].map(s => `<option ${myStatus===s?'selected':''}>${s}</option>`).join('');
+
+  let body;
+  if (!total) body = `<div class="empty">No tasks assigned to you</div>`;
+  else if (!list.length) body = `<div class="empty">No tasks match the filter</div>`;
+  else body = `<table><thead><tr><th>Title</th><th>Assigned On</th><th>Due Date</th><th>Status</th><th>Done On</th><th></th></tr></thead><tbody>
+    ${list.map(t => `<tr data-open="${t.id}">
+      <td class="title">${esc(t.title)}</td>
+      <td class="num">${fmt(t.assignedOn)}</td>
+      <td class="num">${fmt(t.due)}</td>
+      <td>${badge(t)}</td>
+      <td class="num">${t.done ? fmtDT(t.done) : '<span class="muted">-</span>'}</td>
+      <td style="text-align:right">${isOpen(t) ? `<button class="btn success" data-done="${t.id}">Mark Done</button>` : ''}</td></tr>`).join('')}
+    </tbody></table>`;
+
+  return `<div class="card">
+    <div class="filters">
+      <div class="f"><label>Status</label><select id="mst"><option value="">All statuses</option>${sopts}</select></div>
+    </div>
+    ${body}
+    <div class="foot">Overdue first, then Pending by Due Date, then Done</div>
+  </div>`;
+}
+
+/* ---------- Modals ---------- */
+const ov = document.getElementById('ov'), modal = document.getElementById('modal');
+function openModal(html, small){ modal.className = 'modal' + (small?' sm':''); modal.innerHTML = html; ov.classList.add('show'); }
+function closeModal(){ ov.classList.remove('show'); }
+ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function formModal(t){
+  const edit = !!t;
+  const opts = USERS.filter(u => u.active).map(u =>
+    `<option value="${u.id}" ${t && t.to===u.id?'selected':''}>${esc(u.name)} (${esc(u.role)})</option>`).join('');
+  openModal(`
+    <div class="mh"><h2>${edit ? 'Edit Task' : 'Assign Task'}</h2><button class="x" data-act="close">&times;</button></div>
+    <div class="mb">
+      <div class="fld" id="w-title"><label>Title <span class="req">*</span></label>
+        <input id="i-title" value="${edit?esc(t.title):''}" placeholder="What needs to be done?">
+        <div class="err">Title is required</div></div>
+      <div class="fld"><label>Description <span class="opt">(optional)</span></label>
+        <textarea id="i-desc" placeholder="Add details">${edit?esc(t.desc):''}</textarea></div>
+      <div class="fld" id="w-to"><label>Assign To <span class="req">*</span></label>
+        <select id="i-to"><option value="" disabled ${edit?'':'selected'}>Select a person</option>${opts}</select>
+        <div class="err">Select a person</div></div>
+      <div class="fld" id="w-due"><label>Due Date <span class="req">*</span></label>
+        <input type="date" id="i-due" min="${TODAY}" value="${edit?t.due:''}">
+        <div class="err" id="e-due">Due date is required</div>
+        <div class="hint">Any date from today onwards.</div></div>
+      ${edit && statusOf(t)==='Overdue' ? '<div class="note red">This task is Overdue. A new due date of today or later moves it back to Pending.</div>' : ''}
+    </div>
+    <div class="mf"><button class="btn" data-act="close">Cancel</button>
+      <button class="btn primary" data-act="${edit?'save-edit':'save-new'}" data-id="${edit?t.id:''}">${edit?'Save Changes':'Assign Task'}</button></div>`);
+  document.getElementById('i-title').focus();
+}
+
+function readForm(){
+  const v = {title: document.getElementById('i-title').value.trim(),
+    desc: document.getElementById('i-desc').value.trim(),
+    to: document.getElementById('i-to').value,
+    due: document.getElementById('i-due').value};
+  let ok = true;
+  const mark = (id, bad) => { document.getElementById(id).classList.toggle('bad', bad); if (bad) ok = false; };
+  mark('w-title', !v.title);
+  mark('w-to', !v.to);
+  const eDue = document.getElementById('e-due');
+  if (!v.due) { eDue.textContent = 'Due date is required'; mark('w-due', true); }
+  else if (v.due < TODAY) { eDue.textContent = 'Due date cannot be in the past'; mark('w-due', true); }
+  else mark('w-due', false);
+  return ok ? v : null;
+}
+
+function details(id){
+  const t = tasks.find(x => x.id === id);
+  const s = statusOf(t);
+  const admin = isAdmin() && tab === 'all';
+  const canDone = t.to === me && isOpen(t);
+  let actions = '';
+  if (admin && isOpen(t)) actions += `<button class="btn danger" data-act="cancel" data-id="${t.id}">Cancel Task</button><button class="btn" data-act="edit" data-id="${t.id}">Edit</button>`;
+  if (canDone) actions += `<button class="btn success" data-done="${t.id}">Mark Done</button>`;
+  if (!actions) actions = `<button class="btn" data-act="close">Close</button>`;
+  openModal(`
+    <div class="mh"><h2>${esc(t.title)}</h2><button class="x" data-act="close">&times;</button></div>
+    <div class="mb">
+      <dl class="dl">
+        <dt>Status</dt><dd>${badge(t)}</dd>
+        <dt>Description</dt><dd class="desc">${t.desc ? esc(t.desc) : '<span class="muted">No description</span>'}</dd>
+        ${admin ? `<dt>Assigned To</dt><dd>${esc(userById(t.to).name)} <span class="muted">(${esc(userById(t.to).role)})</span></dd>` : ''}
+        <dt>Assigned On</dt><dd>${fmtDT(t.assignedOn)}</dd>
+        <dt>Due Date</dt><dd>${fmt(t.due)}</dd>
+        ${t.done ? `<dt>Done On</dt><dd>${fmtDT(t.done)}</dd>` : ''}
+      </dl>
+      ${s==='Overdue' ? `<div class="note red">The due date has passed. It can still be marked Done, but it will count as late.</div>` : ''}
+      ${s==='Done' || s==='Cancelled' ? `<div class="note">${s} tasks cannot be edited${s==='Done'?' or changed back':''}.</div>` : ''}
+    </div>
+    <div class="mf">${actions}</div>`);
+}
+
+function confirmBox(title, text, okLabel, okClass, act, id){
+  openModal(`<div class="mh"><h2>${title}</h2><button class="x" data-act="close">&times;</button></div>
+    <div class="mb">${text}</div>
+    <div class="mf"><button class="btn" data-act="close">No, go back</button>
+    <button class="btn ${okClass}" data-act="${act}" data-id="${id}">${okLabel}</button></div>`, true);
+}
+
+/* ---------- Toasts (simulated emails) ---------- */
+function toast(title, text, mail){
+  const el = document.createElement('div');
+  el.className = 'toast' + (mail?' mail':'');
+  el.innerHTML = `<b>${title}</b>${text}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 5000);
+}
+const mailAssigned = t => toast('Email sent to ' + esc(userById(t.to).name),
+  `Task assigned: "${esc(t.title)}", due ${fmt(t.due)}.`, true);
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const doneBtn = e.target.closest('[data-done]');
+  if (doneBtn) { e.stopPropagation();
+    confirmBox('Mark Done', 'Mark this task as Done? This cannot be undone.', 'Yes, Mark Done', 'success', 'do-done', doneBtn.dataset.done); return; }
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) { tab = tabBtn.dataset.tab; render(); return; }
+  const row = e.target.closest('[data-open]');
+  if (row) { details(row.dataset.open); return; }
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  const id = a.dataset.id, t = tasks.find(x => x.id === id);
+  switch (a.dataset.act) {
+    case 'close': closeModal(); break;
+    case 'assign': formModal(); break;
+    case 'clear': F = {q:'',to:'',status:'',from:'',till:''}; render(); break;
+    case 'edit': formModal(t); break;
+    case 'save-new': {
+      const v = readForm(); if (!v) return;
+      const nt = {id:'DT-' + String(++seq).padStart(3,'0'), ...v, by: me, assignedOn: nowStamp(), done:null, cancelled:false};
+      tasks.push(nt); closeModal(); render();
+      toast('Task assigned', `"${esc(nt.title)}" is now Pending.`); mailAssigned(nt); break; }
+    case 'save-edit': {
+      const v = readForm(); if (!v) return;
+      const prevTo = t.to; Object.assign(t, v); closeModal(); render();
+      toast('Changes saved', `"${esc(t.title)}" is ${statusOf(t)}.`);
+      if (prevTo !== t.to) mailAssigned(t);
+      break; }
+    case 'cancel':
+      confirmBox('Cancel Task', `Cancel "<b>${esc(t.title)}</b>"? It will be removed from ${esc(userById(t.to).name)}'s task list and will not count in any score.`, 'Yes, Cancel Task', 'danger', 'do-cancel', id); break;
+    case 'do-cancel': t.cancelled = true; closeModal(); render(); toast('Task cancelled', `"${esc(t.title)}" is now Cancelled.`); break;
+    case 'do-done': {
+      if (t.to !== me || !isOpen(t)) { closeModal(); toast('Not allowed', 'This task is no longer assigned to you'); render(); return; }
+      t.done = nowStamp(); closeModal(); render();
+      toast('Task done', `"${esc(t.title)}" is marked Done.`);
+      toast('Email sent to ' + esc(userById(t.by).name),
+        `${esc(userById(t.to).name)} completed "${esc(t.title)}" on ${fmt(t.done)}, ${onTime(t) ? 'on time' : 'late'}.`, true);
+      break; }
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'fq') { F.q = e.target.value; const pos = e.target.selectionStart; render();
+    const i = document.getElementById('fq'); i.focus(); i.setSelectionRange(pos,pos); }
+});
+document.addEventListener('change', e => {
+  const m = {fto:'to', fst:'status', ffrom:'from', ftill:'till'};
+  if (m[e.target.id]) { F[m[e.target.id]] = e.target.value; render(); }
+  if (e.target.id === 'mst') { myStatus = e.target.value; render(); }
+});
+
+const va = document.getElementById('viewAs');
+va.innerHTML = USERS.map(u => `<option value="${u.id}">${esc(u.name)} (${esc(u.role)})</option>`).join('');
+va.addEventListener('change', () => { me = va.value; tab = isAdmin() ? 'all' : 'mine'; myStatus = ''; render(); });
+
+render();
+</script>
+</body>
+</html>
